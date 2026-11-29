@@ -11,7 +11,7 @@ permissions:
   contents: read
 defaults:
   run:
-    # silent-runs v1: every run step goes through the silent shell
+    # silent-runs v2: every run step goes through the silent shell
     shell: silent {0}
 
 jobs:
@@ -22,7 +22,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - name: Silent logs
-        # silent-runs v1: later run steps keep their output in a private, encrypted log
+        # silent-runs v2: later run steps keep their output in a private, encrypted log
         shell: bash
         run: |
           set -euo pipefail
@@ -37,18 +37,18 @@ jobs:
           echo "$sum  $bin/age.tgz" | shasum -a 256 -c - >/dev/null
           tar -xzf "$bin/age.tgz" -C "$bin" --strip-components=1 age/age
           sudo tee /usr/local/bin/silent >/dev/null <<'SILENT'
-            #!/usr/bin/env bash
-            # silent: runs one workflow step with its output kept out of the public log. The output goes
-            # to $RUNNER_TEMP/silent/log, which the job's last step encrypts for the owner. Only masks,
-            # the workflow's own ::error::/::warning:: lines and the exit code reach the public log.
-            dir="$RUNNER_TEMP/silent"; mkdir -p "$dir"; log="$dir/log"; touch "$log"
-            start=$(wc -c <"$log")
-            printf '\n===== %s %s\n' "$(date -u +%FT%TZ)" "${GITHUB_ACTION:-step}" >>"$log"
-            GITHUB_STEP_SUMMARY="$dir/summary.md" bash --noprofile --norc -eo pipefail "$1" >>"$log" 2>&1
-            code=$?
-            tail -c +$((start + 1)) "$log" | awk '/^::add-mask::/ { print; next } /^::(error|warning|notice)[ :]/ { print substr($0, 1, 400) }'
-            echo "exit $code"
-            exit $code
+          #!/usr/bin/env bash
+          # silent: runs one workflow step with its output kept out of the public log. The output goes
+          # to $RUNNER_TEMP/silent/log, which the job's last step encrypts for the owner. Only masks,
+          # the workflow's own ::error::/::warning:: lines and the exit code reach the public log.
+          dir="$RUNNER_TEMP/silent"; mkdir -p "$dir"; log="$dir/log"; touch "$log"
+          start=$(wc -c <"$log")
+          printf '\n===== %s %s\n' "$(date -u +%FT%TZ)" "${GITHUB_ACTION:-step}" >>"$log"
+          GITHUB_STEP_SUMMARY="$dir/summary.md" bash --noprofile --norc -eo pipefail "$1" >>"$log" 2>&1
+          code=$?
+          tail -c +$((start + 1)) "$log" | awk '/^::add-mask::/ { print; next } /^::(error|warning|notice)[ :]/ { print substr($0, 1, 400) }'
+          echo "exit $code"
+          exit $code
           SILENT
           sudo chmod 755 /usr/local/bin/silent
       - name: Output stays private
@@ -71,7 +71,7 @@ jobs:
           printf 'PRIV%s-fail\n' ATE-CANARY
           exit 3
       - name: Private log
-        # silent-runs v1: encrypt this job's step output for the owner (read it on inf with silent-log)
+        # silent-runs v2: encrypt this job's step output for the owner (read it on inf with silent-log)
         if: always()
         shell: bash
         env:
