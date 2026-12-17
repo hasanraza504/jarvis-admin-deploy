@@ -77,7 +77,7 @@ jobs:
     # macos-26 (Xcode 26 / Swift 6.3): expo-modules-jsi on SDK 56 ships a
     # Package.swift declaring swift-tools-version 6.2, which older Xcodes
     # cannot parse.
-    runs-on: macos-26
+    runs-on: macos-26-intel
     timeout-minutes: 120
     steps:
       - name: Require release profile and API
@@ -113,11 +113,11 @@ jobs:
         # (Not RCLONE_*: rclone reads every RCLONE_* variable as a flag.)
         env:
           PINNED_VERSION: v1.75.2
-          PINNED_SHA256: 610ab7d48615135dfc60b763858b11a426a0d3d1160c1bb76fb0ae6011b02edd
+          PINNED_SHA256: 574e1f31cf1c464e5fb0325cb66fcbdeaf1efa1802bd9b17f13c256fd74b6561
         run: |
           set -euo pipefail
           dir="$RUNNER_TEMP/rclone"; mkdir -p "$dir/bin"
-          zip="rclone-${PINNED_VERSION}-osx-arm64.zip"
+          zip="rclone-${PINNED_VERSION}-osx-amd64.zip"
           curl -fsSL --retry 3 -o "$dir/$zip" "https://github.com/rclone/rclone/releases/download/${PINNED_VERSION}/${zip}"
           echo "${PINNED_SHA256}  $dir/$zip" | shasum -a 256 -c -
           unzip -q -j -o "$dir/$zip" "*/rclone" -d "$dir/bin"
