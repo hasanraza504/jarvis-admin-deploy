@@ -58,6 +58,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  EXPO_PUBLIC_API_URL: ${{ vars.JARVIS_PROD_DEC_API_URL }}
   SRC: src
   QUIET_RUN: ${{ github.workspace }}/.github/scripts/quiet_run.py
   # npm writes a debug log of every run (dependency tree, paths) under
@@ -104,6 +105,13 @@ jobs:
           exit $code
           SILENT
           sudo chmod 755 /usr/local/bin/silent
+      - name: Require release profile and API
+        env:
+          PROFILE: ${{ inputs.profile }}
+        run: |
+          set -eu
+          test "$PROFILE" = prod-dec
+          test -n "$EXPO_PUBLIC_API_URL"
       - name: Require the storage secret
         # First, before anything is cloned or built: a build with nowhere
         # private to go is a wasted runner. See SECRETS.md, "The R2 remote".
